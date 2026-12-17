@@ -1,0 +1,6 @@
+{
+  "name": "SciCalc",
+  "description": "Scientific calculator with full math functions, history, settings, and @tomff-9x branding.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
