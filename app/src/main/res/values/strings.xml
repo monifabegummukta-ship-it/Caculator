@@ -51,5 +51,12 @@
     <string name="perm_status_needed">Allow</string>
     <string name="perm_status_not_required">Optional (API &lt; 33)</string>
     <string name="settings_about_section">About</string>
-    <string name="settings_about_version">Version 1.0 • Built for @tomff-9x</string>
+    <string name="settings_about_version">Version 2.0 • Built for @tomff-9x (Gemini AI)</string>
+
+    <!-- Gemini AI Math Solver -->
+    <string name="ai_title">Gemini AI Math Solver</string>
+    <string name="ai_subtitle">Step-by-step solutions, equation explanations, and photo math scanning</string>
+    <string name="ai_input_hint">Ask a math question or equation…</string>
+    <string name="ai_pick_photo">Scan Math Photo</string>
+    <string name="ai_clear_chat">New Chat</string>
 </resources>

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoGraph
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.History
@@ -46,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -57,7 +59,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.ai.AiSolverViewModel
+import com.example.ai.configureAppCheck
 import com.example.data.AppPreferencesRepository
+import com.example.ui.AiSolverScreen
 import com.example.ui.CalculatorScreen
 import com.example.ui.CalculatorUiState
 import com.example.ui.CalculatorViewModel
@@ -79,7 +84,8 @@ enum class MainTab(
   val icon: ImageVector,
   val tag: String,
 ) {
-  CALCULATOR("Calculator", Icons.Rounded.Calculate, "tab_calculator"),
+  CALCULATOR("Calc", Icons.Rounded.Calculate, "tab_calculator"),
+  AI_SOLVER("AI", Icons.Rounded.AutoAwesome, "tab_ai"),
   GRAPH("Graph", Icons.Rounded.AutoGraph, "tab_graph"),
   HISTORY("History", Icons.Rounded.History, "tab_history"),
   SETTINGS("Settings", Icons.Rounded.Settings, "tab_settings"),
@@ -89,6 +95,10 @@ enum class MainTab(
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+
+    // Configure Firebase App Check with launch intent before any UI or ViewModel creation.
+    configureAppCheck(this, intent)
+
     enableEdgeToEdge()
     val repository = AppPreferencesRepository(applicationContext)
     setContent {
@@ -101,6 +111,7 @@ class MainActivity : ComponentActivity() {
 fun SciCalcApp(repository: AppPreferencesRepository) {
   val factory = remember(repository) { CalculatorViewModel.Factory(repository) }
   val viewModel: CalculatorViewModel = viewModel(factory = factory)
+  val aiViewModel: AiSolverViewModel = viewModel()
   val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
   SciCalcTheme(themeMode = uiState.prefs.themeMode) {
@@ -144,6 +155,7 @@ fun SciCalcApp(repository: AppPreferencesRepository) {
         MainShell(
           uiState = uiState,
           viewModel = viewModel,
+          aiViewModel = aiViewModel,
           onOpenWelcome = {
             viewModel.replayWelcomeGate()
             navController.navigate(AppRoutes.WELCOME) {
@@ -160,6 +172,7 @@ fun SciCalcApp(repository: AppPreferencesRepository) {
 private fun MainShell(
   uiState: CalculatorUiState,
   viewModel: CalculatorViewModel,
+  aiViewModel: AiSolverViewModel,
   onOpenWelcome: () -> Unit,
 ) {
   var currentTab by rememberSaveable { mutableStateOf(MainTab.CALCULATOR) }
@@ -191,6 +204,18 @@ private fun MainShell(
             uiState = uiState,
             viewModel = viewModel,
             onOpenWelcome = onOpenWelcome,
+            onOpenAi = {
+              val expr = uiState.expression.trim()
+              currentTab = MainTab.AI_SOLVER
+              if (expr.isNotEmpty()) {
+                aiViewModel.askExpressionFromCalculator(expr, uiState.prefs.angleUnit)
+              }
+            },
+          )
+          MainTab.AI_SOLVER -> AiSolverScreen(
+            aiViewModel = aiViewModel,
+            currentExpression = uiState.expression,
+            angleUnit = uiState.prefs.angleUnit,
           )
           MainTab.GRAPH -> GraphScreen(
             angleUnit = uiState.prefs.angleUnit,
@@ -239,14 +264,14 @@ private fun CosmicBottomNavigationBar(
       .border(
         width = 0.8.dp,
         brush = Brush.horizontalGradient(extras.displayBorderColors),
-        shape = androidx.compose.ui.graphics.RectangleShape,
+        shape = RectangleShape,
       )
       .navigationBarsPadding()
-      .padding(horizontal = 6.dp, vertical = 6.dp),
+      .padding(horizontal = 4.dp, vertical = 6.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.spacedBy(4.dp),
+      horizontalArrangement = Arrangement.spacedBy(3.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
       MainTab.entries.forEach { tab ->
@@ -296,13 +321,13 @@ private fun CosmicBottomNavigationBar(
             } else {
               MaterialTheme.colorScheme.onSurfaceVariant
             },
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(21.dp),
           )
           Spacer(modifier = Modifier.height(2.dp))
           Text(
             text = tab.label,
             style = MaterialTheme.typography.labelSmall.copy(
-              fontSize = 11.sp,
+              fontSize = 10.sp,
               fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
             color = if (selected) {

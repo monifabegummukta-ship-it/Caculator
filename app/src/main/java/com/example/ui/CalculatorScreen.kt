@@ -94,6 +94,7 @@ fun CalculatorScreen(
   uiState: CalculatorUiState,
   viewModel: CalculatorViewModel,
   onOpenWelcome: () -> Unit,
+  onOpenAi: () -> Unit = {},
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
@@ -242,8 +243,9 @@ fun CalculatorScreen(
     },
   )
 
-  // Extra CW functions horizontal pill strip
+  // Extra CW functions horizontal pill strip (plus Ask Gemini AI shortcut)
   val cwQuickChips = listOf(
+    Triple("AI Solve", "key_ai_solve") { triggerKey { onOpenAi() } },
     Triple("AC", "key_ac") { triggerKey { viewModel.clearAll() } },
     Triple("HYP", "key_hyp") { triggerKey { viewModel.toggleHyp() } },
     Triple("π", "key_pi") { triggerKey { viewModel.appendDigitOrConstant("π") } },
